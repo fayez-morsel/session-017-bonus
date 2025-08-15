@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Next-Level Typing Speed Test</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Roboto", sans-serif;
+        background: #f0f4f8;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 40px 20px;
+      }
+      h1 {
+        color: #333;
+        text-align: center;
+        margin-bottom: 30px;
+      }
+      .card {
+        background: #fff;
+        width: 100%;
+        max-width: 800px;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+        transition: transform 0.2s ease;
+      }
+      .card:hover {
+        transform: translateY(-5px);
+      }
+      #text-display {
+        font-size: 22px;
+        line-height: 1.6;
+        padding: 20px;
+        border-radius: 10px;
+        background: #f7f9fc;
+        min-height: 140px;
+        margin-bottom: 20px;
+        border: 1px solid #ddd;
+      }
+      #text-display .correct {
+        color: #28a745;
+        font-weight: bold;
+      }
+      #text-display .incorrect {
+        color: #dc3545;
+        text-decoration: underline;
+      }
+      #text-display .next-char {
+        text-decoration: underline;
+        font-weight: bold;
+        color: #007bff;
+      }
+      #user-input {
+        width: calc(100% - 30px);
+        font-size: 20px;
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid #ccc;
+        outline: none;
+        transition: box-shadow 0.2s ease;
+      }
+      #user-input:focus {
+        box-shadow: 0 0 10px rgba(0, 123, 255, 0.3);
+      }
+      #stats,
+      #high-scores {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+      .stat,
+      .score {
+        background: #f7f9fc;
+        border-radius: 10px;
+        padding: 15px 20px;
+        margin: 10px;
+        flex: 1 1 120px;
+        text-align: center;
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+      }
+      .stat span,
+      .score span {
+        font-weight: bold;
+        font-size: 1.2em;
+      }
+      #restart {
+        margin-top: 30px;
+        padding: 12px 25px;
+        font-size: 18px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+      #restart:hover {
+        background: #0056b3;
+      }
+
+      .progress-container {
+        width: 100%;
+        background: #e9ecef;
+        border-radius: 20px;
+        margin-top: 8px;
+      }
+      .progress-bar {
+        height: 15px;
+        border-radius: 20px;
+        width: 0%;
+        background: #007bff;
+        transition: width 0.2s ease;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Next-Level Typing Speed Test</h1>
+
+    <div class="card">
+      <div id="text-display"></div>
+      <input
+        type="text"
+        id="user-input"
+        placeholder="Start typing here..."
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="card" id="stats">
+      <div class="stat">
+        Time<br /><span id="time">0.00</span> s
+        <div class="progress-container">
+          <div class="progress-bar" id="time-bar"></div>
+        </div>
+      </div>
+      <div class="stat">
+        WPM<br /><span id="wpm">0.00</span>
+        <div class="progress-container">
+          <div class="progress-bar" id="wpm-bar"></div>
+        </div>
+      </div>
+      <div class="stat">
+        Accuracy<br /><span id="accuracy">100</span>%
+        <div class="progress-container">
+          <div class="progress-bar" id="acc-bar"></div>
+        </div>
+      </div>
+      <div class="stat">Mistakes<br /><span id="mistakes">0</span></div>
+    </div>
+
+    <button id="restart">Restart Test</button>
+
+    <div class="card" id="high-scores">
+      <div class="score">Best WPM<br /><span id="best-wpm">0</span></div>
+      <div class="score">
+        Best Accuracy<br /><span id="best-accuracy">0</span>%
+      </div>
+    </div>
+
+    <audio id="error-sound">
+      <source
+        src="https://freesound.org/data/previews/522/522964_10289789-lq.mp3"
+        type="audio/mpeg"
+      />
+    </audio>
+
+    <script>
+      const texts = [
+        "The quick brown fox jumps over the lazy dog.",
+        "Typing speed tests are a fun way to improve your skills.",
+        "Practice makes perfect when it comes to typing fast.",
+        "Accuracy is just as important as speed when typing.",
+        "JavaScript programming can be fun and educational.",
+      ];
+
+      const textDisplay = document.getElementById("text-display");
+      const userInput = document.getElementById("user-input");
+      const timeSpan = document.getElementById("time");
+      const wpmSpan = document.getElementById("wpm");
+      const accuracySpan = document.getElementById("accuracy");
+      const mistakesSpan = document.getElementById("mistakes");
+      const restartBtn = document.getElementById("restart");
+      const bestWpmSpan = document.getElementById("best-wpm");
+      const bestAccSpan = document.getElementById("best-accuracy");
+      const errorSound = document.getElementById("error-sound");
+      const timeBar = document.getElementById("time-bar");
+      const wpmBar = document.getElementById("wpm-bar");
+      const accBar = document.getElementById("acc-bar");
+
+      let startTime,
+        timerInterval,
+        timerRunning = false;
+      let currentText = "";
+
+      function chooseRandomText() {
+        return texts[Math.floor(Math.random() * texts.length)];
+      }
+
+      function loadHighScores() {
+        const bestWpm = localStorage.getItem("bestWpm") || 0;
+        const bestAcc = localStorage.getItem("bestAcc") || 0;
+        bestWpmSpan.textContent = bestWpm;
+        bestAccSpan.textContent = bestAcc;
+      }
+
+      function saveHighScores(wpm, accuracy) {
+        const bestWpm = Math.max(wpm, localStorage.getItem("bestWpm") || 0);
+        const bestAcc = Math.max(
+          accuracy,
+          localStorage.getItem("bestAcc") || 0
+        );
+        localStorage.setItem("bestWpm", bestWpm);
+        localStorage.setItem("bestAcc", bestAcc);
+        loadHighScores();
+      }
+
+      function startTest() {
+        currentText = chooseRandomText();
+        displayText();
+        userInput.value = "";
+        timerRunning = false;
+        clearInterval(timerInterval);
+        timeSpan.textContent = "0.00";
+        wpmSpan.textContent = "0.00";
+        accuracySpan.textContent = "100";
+        mistakesSpan.textContent = "0";
+        timeBar.style.width = "0%";
+        wpmBar.style.width = "0%";
+        accBar.style.width = "100%";
+        userInput.disabled = false;
+        userInput.focus();
+      }
+
+      function displayText() {
+        const input = userInput.value;
+        const displayHTML = currentText
+          .split("")
+          .map((char, idx) => {
+            if (idx < input.length)
+              return input[idx] === char
+                ? `<span class="correct">${char}</span>`
+                : `<span class="incorrect">${char}</span>`;
+            else if (idx === input.length)
+              return `<span class="next-char">${char}</span>`;
+            else return `<span>${char}</span>`;
+          })
+          .join("");
+        textDisplay.innerHTML = displayHTML;
+      }
+
+      function calculateStats() {
+        const input = userInput.value;
+        let mistakes = 0;
+        for (let i = 0; i < input.length; i++) {
+          if (input[i] !== currentText[i]) mistakes++;
+        }
+        mistakes += Math.abs(currentText.length - input.length);
+        const accuracy =
+          Math.max(0, (currentText.length - mistakes) / currentText.length) *
+          100;
+        const wordsTyped = input.trim().split(/\s+/).length;
+        const elapsed = (Date.now() - startTime) / 1000;
+        const wpm = (wordsTyped / elapsed) * 60;
+
+        mistakesSpan.textContent = mistakes;
+        accuracySpan.textContent = accuracy.toFixed(2);
+        wpmSpan.textContent = wpm.toFixed(2);
+        timeSpan.textContent = elapsed.toFixed(2);
+
+        timeBar.style.width = Math.min((elapsed / 60) * 100, 100) + "%";
+        wpmBar.style.width = Math.min((wpm / 100) * 100, 100) + "%";
+        accBar.style.width = accuracy + "%";
+
+        return { mistakes, accuracy, wpm };
+      }
+
+      userInput.addEventListener("input", () => {
+        if (!timerRunning) {
+          startTime = Date.now();
+          timerRunning = true;
+          timerInterval = setInterval(calculateStats, 100);
+        }
+        const lastChar = userInput.value[userInput.value.length - 1];
+        const expectedChar = currentText[userInput.value.length - 1];
+        if (lastChar && lastChar !== expectedChar) {
+          errorSound.currentTime = 0;
+          errorSound.play();
+        }
+        displayText();
+        const stats = calculateStats();
+        if (userInput.value === currentText) {
+          clearInterval(timerInterval);
+          userInput.disabled = true;
+          saveHighScores(stats.wpm, stats.accuracy);
+        }
+      });
+
+      restartBtn.addEventListener("click", startTest);
+
+      loadHighScores();
+      startTest();
+    </script>
+  </body>
+</html>
